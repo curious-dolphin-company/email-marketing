@@ -20,6 +20,9 @@ new class extends Component
     public ?string $scheduled_at = null;
 
     public ?int $savedCampaignId = null;
+    public bool $showPreview = false;
+    public string $previewHtml = '';
+    public string $previewSubject = '';
 
     public function mount(?int $campaignId = null): void
     {
@@ -38,7 +41,7 @@ new class extends Component
         return [
             'name' => ['required', 'string', 'max:255'],
             'subject' => ['required', 'string', 'max:255'],
-            'template' => ['required', 'string', 'max:255'],
+            'template' => ['required', 'in:' . Campaign::TEMPLATE_TEXT_ONLY . ',' . Campaign::TEMPLATE_RICH_HTML],
             'body' => ['required', 'string', 'max:1000000'],
         ];
     }
@@ -56,6 +59,11 @@ new class extends Component
     public function save(): void
     {
         $this->validate();
+
+        if ($this->template === Campaign::TEMPLATE_RICH_HTML && ! $this->hasUnsubscribeUrlToken()) {
+            $this->addError('body', $this->unsubscribeTokenValidationMessage());
+            return;
+        }
 
         if ($this->campaign) {
             $this->campaign->name = $this->name;
@@ -87,6 +95,61 @@ new class extends Component
         }
     }
 
+    protected function hasUnsubscribeUrlToken(): bool
+    {
+        $token = config('app.unsubscribe_url_token');
+
+        return is_string($token)
+            && $token !== ''
+            && str_contains($this->body, '{{' . $token . '}}');
+    }
+
+    protected function unsubscribeTokenValidationMessage(): string
+    {
+        $token = config('app.unsubscribe_url_token');
+
+        return $token
+            ? "Rich HTML campaigns must include the {{" . $token . "}} unsubscribe URL token."
+            : 'Rich HTML campaigns cannot be saved because the unsubscribe URL token is not configured.';
+    }
+
+    public function preview(): void
+    {
+        $sampleName = 'Alex Example';
+        $sampleEmail = 'alex@example.com';
+        $body = str_replace(
+            ['{{name}}', '{{email}}', '{{' . config('app.unsubscribe_url_token') . '}}'],
+            [e($sampleName), e($sampleEmail), '#unsubscribe'],
+            $this->body
+        );
+        $this->previewSubject = str_replace(
+            ['{{name}}', '{{email}}'],
+            [$sampleName, $sampleEmail],
+            $this->subject
+        );
+
+        if ($this->template === Campaign::TEMPLATE_RICH_HTML) {
+            $content = $body;
+        } else {
+            $content = '<div style="white-space: pre-wrap">' . e($body) . '</div>';
+        }
+
+        $hasHtmlDoctype = $this->template === Campaign::TEMPLATE_RICH_HTML
+            && preg_match('/^(?:\xEF\xBB\xBF)?\s*<!doctype\s+html\b/i', $body) === 1;
+
+        $this->previewHtml = $hasHtmlDoctype
+            ? $body
+            : '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;padding:24px;font:16px/1.5 Arial,sans-serif;color:#1f2937}img{max-width:100%;height:auto}</style></head><body>'
+                . $content
+                . '</body></html>';
+        $this->showPreview = true;
+    }
+
+    public function closePreview(): void
+    {
+        $this->showPreview = false;
+    }
+
     public function createAnother(): void
     {
         $this->reset([
@@ -102,6 +165,11 @@ new class extends Component
     public function retryFailed(): void
     {
         $this->campaign->refresh();
+
+        if ($this->campaign->template === Campaign::TEMPLATE_RICH_HTML && ! $this->campaign->hasUnsubscribeUrlToken()) {
+            session()->flash('error', $this->unsubscribeTokenValidationMessage());
+            return;
+        }
     
         $failedSends = CampaignSend::where('campaign_id', $this->campaign->id)
             ->where('status', 'failed')
@@ -141,6 +209,10 @@ new class extends Component
         <x-message severity="success" class="mb-4">
             {{ session('success') }}
         </x-message>
+    @elseif (session()->has('error'))
+        <x-message severity="danger" class="mb-4">
+            {{ session('error') }}
+        </x-message>
     @endif
 
     <form wire:submit="save" class="space-y-6">
@@ -177,13 +249,36 @@ new class extends Component
                   </label>
  -->                </div>
 
-                <x-input.textarea
-                    id="body"
-                    wire:model.defer="body"
-                    rows="10"
-                    class="w-full font-mono"
-                ></x-input.textarea>
+                @if ($template === \App\Models\Campaign::TEMPLATE_RICH_HTML)
+                    <div class="overflow-hidden rounded-md border border-gray-300 bg-slate-950">
+                        <div class="flex items-center justify-between border-b border-slate-700 px-3 py-2 text-xs text-slate-300">
+                            <span>HTML source</span>
+                            <span>HTML</span>
+                        </div>
+                        <textarea
+                            id="body"
+                            wire:model.defer="body"
+                            rows="16"
+                            spellcheck="false"
+                            autocapitalize="off"
+                            autocomplete="off"
+                            class="block w-full resize-y border-0 bg-slate-950 px-4 py-3 font-mono text-sm leading-6 text-emerald-100 placeholder-slate-500 focus:ring-0"
+                            placeholder="&lt;h1&gt;Hello &#123;&#123;name&#125;&#125;&lt;/h1&gt;"
+                        ></textarea>
+                    </div>
+                    <p class="mt-1 text-sm text-gray-600">Write HTML directly. Use &#123;&#123;name&#125;&#125;, &#123;&#123;email&#125;&#125;, and your unsubscribe token in the message.</p>
+                @else
+                    <x-input.textarea
+                        id="body"
+                        wire:model.defer="body"
+                        rows="10"
+                        class="w-full"
+                    ></x-input.textarea>
+                @endif
                 <x-input.error :messages="$errors->get('body')" class="mt-1" />
+                <button type="button" wire:click="preview" class="mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
+                    Preview email
+                </button>
             </div>
 
             {{-- Scheduled At --}}
@@ -332,4 +427,22 @@ new class extends Component
 
 
     </form>
+
+    @if ($showPreview)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Email preview" wire:keydown.escape="closePreview">
+            <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-xl">
+                <div class="flex items-start justify-between border-b px-5 py-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Email preview</h2>
+                        <p class="mt-1 text-sm text-gray-600"><span class="font-medium">Subject:</span> {{ $previewSubject }}</p>
+                    </div>
+                    <button type="button" wire:click="closePreview" class="rounded px-2 py-1 text-2xl leading-none text-gray-500 hover:bg-gray-100" aria-label="Close preview">&times;</button>
+                </div>
+                <iframe title="Rendered email preview" sandbox="" srcdoc="{{ $previewHtml }}" class="min-h-[60vh] w-full flex-1 border-0 bg-white"></iframe>
+                <div class="flex justify-end border-t px-5 py-3">
+                    <button type="button" wire:click="closePreview" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Back to editing</button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

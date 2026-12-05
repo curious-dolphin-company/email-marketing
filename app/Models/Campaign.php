@@ -91,6 +91,15 @@ class Campaign extends Model
         return $this->status === self::STATUS_FAILED;
     }
 
+    public function hasUnsubscribeUrlToken(): bool
+    {
+        $token = config('app.unsubscribe_url_token');
+
+        return is_string($token)
+            && $token !== ''
+            && str_contains($this->body, '{{' . $token . '}}');
+    }
+
     public function getProgressPercentAttribute(): int
     {
         if ($this->total_recipients === 0) {

@@ -30,12 +30,25 @@ class DispatchScheduledCampaigns extends Command
     {
         Log::debug('dispatching campaign ID: ' . $campaign->id);
 
-        DB::transaction(function () use ($campaign) {
+        $dispatched = DB::transaction(function () use ($campaign) {
             // Prevent double-dispatch
             $campaign->refresh();
 
             if ($campaign->status !== 'scheduled') {
-                return;
+                return false;
+            }
+
+            if ($campaign->template === Campaign::TEMPLATE_RICH_HTML && ! $campaign->hasUnsubscribeUrlToken()) {
+                $campaign->update([
+                    'status' => Campaign::STATUS_DRAFT,
+                    'scheduled_at' => null,
+                ]);
+
+                Log::error('Rich HTML campaign was not dispatched because it is missing the unsubscribe URL token.', [
+                    'campaign_id' => $campaign->id,
+                ]);
+
+                return false;
             }
 
             $subscribers = Subscriber::where('user_id', $campaign->user_id)
@@ -55,8 +68,14 @@ class DispatchScheduledCampaigns extends Command
                     $subscriber->id
                 );
             }
+
+            return true;
         });
 
-        Log::debug('campaign dispatched successfully. ID: ' . $campaign->id);
+        if ($dispatched) {
+            Log::debug('campaign dispatched successfully. ID: ' . $campaign->id);
+        } else {
+            Log::debug('campaign was not dispatched. ID: ' . $campaign->id);
+        }
     }
 }

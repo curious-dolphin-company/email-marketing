@@ -17,6 +17,7 @@ class CampaignEmail extends Mailable
     use Queueable, SerializesModels;
 
     public string $body = '';
+    public string $textBody = '';
     public string $unsubscribe_url = '';
 
     /**
@@ -29,17 +30,24 @@ class CampaignEmail extends Mailable
     {
         $this->subject = $this->campaign->subject;
         $this->body = $this->campaign->body;
-        $TOKENS = ['name', 'email'];
-        foreach ($TOKENS as $token) {
-            $this->subject = str_replace("{{" . $token . "}}", $this->subscriber->{$token}, $this->subject);
-            $this->body = str_replace("{{" . $token . "}}", $this->subscriber->{$token}, $this->body);
+        $isHtml = $this->campaign->template === Campaign::TEMPLATE_RICH_HTML;
+        foreach (['name', 'email'] as $token) {
+            $value = $this->subscriber->{$token} ?? '';
+            $this->subject = str_replace("{{" . $token . "}}", $value, $this->subject);
+            $this->body = str_replace("{{" . $token . "}}", $isHtml ? e($value) : $value, $this->body);
         }
 
         $this->unsubscribe_url = route('unsubscribe', [
             'token' => $subscriber->unsubscribe_token,
         ]);
 
-        $this->body = str_replace("{{" . config('app.unsubscribe_url_token') . "}}", $this->unsubscribe_url, $this->body);
+        $unsubscribeToken = config('app.unsubscribe_url_token');
+        if ($unsubscribeToken) {
+            $unsubscribeUrl = $isHtml ? e($this->unsubscribe_url) : $this->unsubscribe_url;
+            $this->body = str_replace("{{" . $unsubscribeToken . "}}", $unsubscribeUrl, $this->body);
+        }
+
+        $this->textBody = $isHtml ? trim(strip_tags($this->body)) : $this->body;
     }
 
     /**
@@ -57,6 +65,13 @@ class CampaignEmail extends Mailable
      */
     public function content(): Content
     {
+        if ($this->campaign->template === Campaign::TEMPLATE_RICH_HTML) {
+            return new Content(
+                html: 'mail.campaign-html',
+                text: 'mail.campaign',
+            );
+        }
+
         return new Content(
             text: 'mail.campaign',
         );
