@@ -2,11 +2,14 @@
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 use App\Models\Campaign;
 use App\Models\Subscriber;
 use App\Models\CampaignSend;
 use App\Jobs\SendCampaignEmail;
+use App\Mail\CampaignEmail;
 
 
 new class extends Component
@@ -23,6 +26,8 @@ new class extends Component
     public bool $showPreview = false;
     public string $previewHtml = '';
     public string $previewSubject = '';
+    public bool $showTestEmailDialog = false;
+    public string $testRecipients = '';
 
     public function mount(?int $campaignId = null): void
     {
@@ -148,6 +153,75 @@ new class extends Component
     public function closePreview(): void
     {
         $this->showPreview = false;
+    }
+
+    public function openTestEmailDialog(): void
+    {
+        $this->resetValidation('testRecipients');
+        $this->showTestEmailDialog = true;
+    }
+
+    public function closeTestEmailDialog(): void
+    {
+        $this->showTestEmailDialog = false;
+        $this->testRecipients = '';
+        $this->resetValidation('testRecipients');
+    }
+
+    public function sendTestEmail(): void
+    {
+        $this->validate();
+
+        if ($this->template === Campaign::TEMPLATE_RICH_HTML && ! $this->hasUnsubscribeUrlToken()) {
+            $this->addError('body', $this->unsubscribeTokenValidationMessage());
+            return;
+        }
+
+        $emails = array_values(array_unique(array_filter(
+            array_map('trim', explode(',', $this->testRecipients)),
+            fn (string $email): bool => $email !== ''
+        )));
+
+        if ($emails === []) {
+            $this->addError('testRecipients', 'Enter at least one email address.');
+            return;
+        }
+
+        $invalidEmails = array_filter($emails, fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) === false);
+        if ($invalidEmails !== []) {
+            $this->addError('testRecipients', 'Check the email addresses and separate each one with a comma.');
+            return;
+        }
+
+        $campaign = new Campaign([
+            'name' => $this->name,
+            'subject' => $this->subject,
+            'body' => $this->body,
+            'template' => $this->template,
+        ]);
+        $sent = [];
+        $failed = [];
+
+        foreach ($emails as $email) {
+            try {
+                Mail::to($email)->send(new CampaignEmail($campaign, $email));
+                $sent[] = $email;
+            } catch (\Throwable $exception) {
+                Log::error('Failed to send campaign test email', [
+                    'email' => $email,
+                    'error' => $exception->getMessage(),
+                ]);
+                $failed[] = $email;
+            }
+        }
+
+        if ($failed === []) {
+            session()->flash('success', 'Test email sent to ' . count($sent) . ' address' . (count($sent) === 1 ? '' : 'es') . '.');
+            $this->closeTestEmailDialog();
+            return;
+        }
+
+        session()->flash('error', count($sent) . ' test email' . (count($sent) === 1 ? '' : 's') . ' sent; could not send to: ' . implode(', ', $failed) . '.');
     }
 
     public function createAnother(): void
@@ -278,6 +352,9 @@ new class extends Component
                 <x-input.error :messages="$errors->get('body')" class="mt-1" />
                 <button type="button" wire:click="preview" class="mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
                     Preview email
+                </button>
+                <button type="button" wire:click="openTestEmailDialog" class="ml-2 mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
+                    Send test email
                 </button>
             </div>
 
@@ -442,6 +519,29 @@ new class extends Component
                 <div class="flex justify-end border-t px-5 py-3">
                     <button type="button" wire:click="closePreview" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Back to editing</button>
                 </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($showTestEmailDialog)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Send test email" wire:keydown.escape="closeTestEmailDialog">
+            <div class="w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-xl">
+                <form wire:submit="sendTestEmail">
+                    <div class="border-b px-5 py-4">
+                        <h2 class="text-lg font-semibold text-gray-900">Send a test email</h2>
+                        <p class="mt-1 text-sm text-gray-600">Enter one or more email addresses, separated by commas. Each person receives a separate message.</p>
+                    </div>
+                    <div class="space-y-2 px-5 py-4">
+                        <x-input.label for="testRecipients">Email addresses</x-input.label>
+                        <x-input.textarea id="testRecipients" wire:model="testRecipients" rows="3" class="w-full" placeholder="you@example.com, teammate@example.com" />
+                        <x-input.error :messages="$errors->get('testRecipients')" />
+                        <p class="text-xs text-gray-500">Test messages use “Test Recipient” for the &#123;&#123;name&#125;&#125; placeholder and have a [TEST] subject prefix. Unsubscribe links are inactive.</p>
+                    </div>
+                    <div class="flex justify-end gap-3 border-t px-5 py-3">
+                        <button type="button" wire:click="closeTestEmailDialog" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50">Send test</button>
+                    </div>
+                </form>
             </div>
         </div>
     @endif

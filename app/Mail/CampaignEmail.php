@@ -19,27 +19,32 @@ class CampaignEmail extends Mailable
     public string $body = '';
     public string $textBody = '';
     public string $unsubscribe_url = '';
+    public bool $isTest = false;
 
     /**
      * Create a new message instance.
      */
     public function __construct(
         public Campaign $campaign,
-        public Subscriber $subscriber
+        public Subscriber|string $subscriber
     )
     {
+        $this->isTest = is_string($subscriber);
         $this->subject = $this->campaign->subject;
         $this->body = $this->campaign->body;
         $isHtml = $this->campaign->template === Campaign::TEMPLATE_RICH_HTML;
-        foreach (['name', 'email'] as $token) {
-            $value = $this->subscriber->{$token} ?? '';
+        $values = $this->isTest
+            ? ['name' => 'Test Recipient', 'email' => $subscriber]
+            : ['name' => $subscriber->name ?? '', 'email' => $subscriber->email ?? ''];
+
+        foreach ($values as $token => $value) {
             $this->subject = str_replace("{{" . $token . "}}", $value, $this->subject);
             $this->body = str_replace("{{" . $token . "}}", $isHtml ? e($value) : $value, $this->body);
         }
 
-        $this->unsubscribe_url = route('unsubscribe', [
-            'token' => $subscriber->unsubscribe_token,
-        ]);
+        $this->unsubscribe_url = $this->isTest
+            ? '#test-unsubscribe'
+            : route('unsubscribe', ['token' => $subscriber->unsubscribe_token]);
 
         $unsubscribeToken = config('app.unsubscribe_url_token');
         if ($unsubscribeToken) {
@@ -56,7 +61,7 @@ class CampaignEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->subject,
+            subject: ($this->isTest ? '[TEST] ' : '') . $this->subject,
         );
     }
 
