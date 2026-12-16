@@ -25,6 +25,7 @@ new class extends Component
     public ?int $savedCampaignId = null;
     public bool $showPreview = false;
     public string $previewHtml = '';
+    public string $displayBodyPreviewHtml = '';
     public string $previewSubject = '';
     public bool $showTestEmailDialog = false;
     public string $testRecipients = '';
@@ -59,6 +60,7 @@ new class extends Component
         $this->template = $campaign->template;
         $this->body = $campaign->body;
         $this->scheduled_at = $campaign->scheduled_at;
+        $this->displayBodyPreviewHtml = $this->renderPreviewHtml($this->body, $this->template);
     }
 
     public function save(): void
@@ -120,34 +122,38 @@ new class extends Component
 
     public function preview(): void
     {
-        $sampleName = 'Alex Example';
-        $sampleEmail = 'alex@example.com';
-        $body = str_replace(
-            ['{{name}}', '{{email}}', '{{' . config('app.unsubscribe_url_token') . '}}'],
-            [e($sampleName), e($sampleEmail), '#unsubscribe'],
-            $this->body
-        );
         $this->previewSubject = str_replace(
             ['{{name}}', '{{email}}'],
-            [$sampleName, $sampleEmail],
+            ['Alex Example', 'alex@example.com'],
             $this->subject
         );
 
-        if ($this->template === Campaign::TEMPLATE_RICH_HTML) {
+        $this->previewHtml = $this->renderPreviewHtml($this->body, $this->template);
+        $this->showPreview = true;
+    }
+
+    protected function renderPreviewHtml(string $source, string $template): string
+    {
+        $body = str_replace(
+            ['{{name}}', '{{email}}', '{{' . config('app.unsubscribe_url_token') . '}}'],
+            [e('Alex Example'), e('alex@example.com'), '#unsubscribe'],
+            $source
+        );
+
+        if ($template === Campaign::TEMPLATE_RICH_HTML) {
             $content = $body;
         } else {
             $content = '<div style="white-space: pre-wrap">' . e($body) . '</div>';
         }
 
-        $hasHtmlDoctype = $this->template === Campaign::TEMPLATE_RICH_HTML
+        $hasHtmlDoctype = $template === Campaign::TEMPLATE_RICH_HTML
             && preg_match('/^(?:\xEF\xBB\xBF)?\s*<!doctype\s+html\b/i', $body) === 1;
 
-        $this->previewHtml = $hasHtmlDoctype
+        return $hasHtmlDoctype
             ? $body
             : '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;padding:24px;font:16px/1.5 Arial,sans-serif;color:#1f2937}img{max-width:100%;height:auto}</style></head><body>'
                 . $content
                 . '</body></html>';
-        $this->showPreview = true;
     }
 
     public function closePreview(): void
@@ -391,7 +397,16 @@ new class extends Component
                 <label class="block text-sm font-medium mb-1">
                     Email Body
                 </label>
-                <p>{{ $campaign->body }}</p>
+                @if ($campaign->template === \App\Models\Campaign::TEMPLATE_RICH_HTML)
+                    <iframe
+                        title="Rendered campaign email"
+                        sandbox=""
+                        srcdoc="{{ $displayBodyPreviewHtml }}"
+                        class="min-h-[420px] w-full rounded-md border border-gray-200 bg-white"
+                    ></iframe>
+                @else
+                    <p class="whitespace-pre-wrap">{{ $campaign->body }}</p>
+                @endif
             </div>
 
             {{-- Scheduled At --}}
