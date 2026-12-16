@@ -12,7 +12,7 @@ class UnsubscribeController extends Controller
     {
         $subscriber = Subscriber::where('unsubscribe_token', $token)->firstOrFail();
 
-        if (! $subscriber->is_unsubscribed) {
+        if (! $subscriber->isUnsubscribed()) {
             $subscriber->update([
                 'status' => Subscriber::STATUS_UNSUBSCRIBED,
                 'unsubscribed_at' => now(),

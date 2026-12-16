@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UnsubscribeController;
+use App\Http\Controllers\SubscribeController;
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Campaigns\CampaignList;
 use App\Livewire\Campaigns\CampaignForm;
@@ -13,6 +14,11 @@ use App\Livewire\Campaigns\CampaignForm;
 */
 Route::get('/', function () {
     return view('welcome');
+});
+
+Route::middleware('throttle:10,1')->group(function () {
+    Route::get('/subscribe/{publicId}', [SubscribeController::class, 'show'])->name('subscribe.show');
+    Route::post('/subscribe/{publicId}', [SubscribeController::class, 'store'])->name('subscribe.store');
 });
 
 /*
