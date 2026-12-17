@@ -21,6 +21,9 @@
                     <x-nav.link :href="route('subscribers.index')" :active="request()->routeIs('subscribers.*')">
                         {{ __('Subscribers') }}
                     </x-nav.link>
+                    <x-nav.link :href="route('assets.index')" :active="request()->routeIs('assets.*')">
+                        {{ __('Assets') }}
+                    </x-nav.link>
                 </div>
             </div>
 
@@ -81,6 +84,9 @@
             </x-nav.link-responsive>
             <x-nav.link-responsive :href="route('subscribers.index')" :active="request()->routeIs('subscribers.*')">
                 {{ __('Subscribers') }}
+            </x-nav.link-responsive>
+            <x-nav.link-responsive :href="route('assets.index')" :active="request()->routeIs('assets.*')">
+                {{ __('Assets') }}
             </x-nav.link-responsive>
         </div>
 

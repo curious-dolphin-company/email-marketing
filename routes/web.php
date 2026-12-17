@@ -56,6 +56,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/subscribers/{subscriberId}/', function (int $subscriberId) {
         return view('subscribers.edit', compact('subscriberId'));
     })->name('subscribers.edit');
+
+    Route::get('/assets', function () {
+        return view('assets.index');
+    })->name('assets.index');
 });
 
 /*
