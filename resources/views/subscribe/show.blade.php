@@ -1,7 +1,7 @@
 <x-public-minimal-layout>
     <div class="min-h-[70vh] flex items-center justify-center px-6 py-12">
         <section class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-200 sm:p-10">
-            <p class="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">{{ $owner->name }}</p>
+            <p class="text-sm font-semibold tracking-[0.18em] text-indigo-600">{{ $owner->name }}</p>
             <h1 class="mt-3 text-3xl font-bold tracking-tight text-gray-900">Join the mailing list</h1>
             <p class="mt-3 text-gray-600">Sign up to receive future updates. You can unsubscribe at any time.</p>
 
