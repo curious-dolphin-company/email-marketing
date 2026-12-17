@@ -2,9 +2,11 @@
 
 use App\Models\Asset;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
@@ -14,17 +16,19 @@ new class extends Component
 
     protected string $paginationTheme = 'tailwind';
 
-    public $upload = null;
+    public array $uploads = [];
 
-    public string $altText = '';
+    public array $altTexts = [];
 
     public string $search = '';
 
     protected function rules(): array
     {
         return [
-            'upload' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:10240'],
-            'altText' => ['nullable', 'string', 'max:255'],
+            'uploads' => ['required', 'array', 'min:1', 'max:10'],
+            'uploads.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:10240'],
+            'altTexts' => ['nullable', 'array', 'max:10'],
+            'altTexts.*' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -35,41 +39,67 @@ new class extends Component
 
     public function uploadAsset(): void
     {
-        $this->validate();
-
+        $validated = $this->validate();
         $user = Auth::user();
-        $extension = $this->upload->extension();
-        $filename = Str::uuid() . '.' . $extension;
-        $directory = 'assets/' . $user->public_id;
-        $path = $this->upload->storeAs($directory, $filename, 'public');
+        $storedPaths = [];
+        $assetRecords = [];
 
-        if (! $path) {
-            $this->addError('upload', 'The image could not be stored. Please try again.');
+        $directory = 'assets/' . $user->public_id;
+
+        try {
+            foreach ($validated['uploads'] as $index => $upload) {
+                $filename = Str::uuid() . '.' . $upload->extension();
+                $path = $upload->storeAs($directory, $filename, 'public');
+
+                if (! $path) {
+                    throw new \RuntimeException('The image could not be stored.');
+                }
+
+                $storedPaths[] = $path;
+                $dimensions = getimagesize($upload->getRealPath());
+
+                $assetRecords[] = [
+                    'user_id' => $user->id,
+                    'disk' => 'public',
+                    'path' => $path,
+                    'original_name' => mb_substr($upload->getClientOriginalName(), 0, 255),
+                    'mime_type' => $upload->getMimeType() ?: 'application/octet-stream',
+                    'size' => $upload->getSize(),
+                    'width' => $dimensions[0] ?? null,
+                    'height' => $dimensions[1] ?? null,
+                    'alt_text' => ($validated['altTexts'][$index] ?? '') ?: null,
+                ];
+            }
+
+            DB::transaction(function () use ($assetRecords): void {
+                foreach ($assetRecords as $assetRecord) {
+                    Asset::create($assetRecord);
+                }
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($storedPaths);
+            report($exception);
+            $this->addError('uploads', 'The images could not be saved. Please try again.');
             return;
         }
 
-        try {
-            $dimensions = getimagesize($this->upload->getRealPath());
+        $uploadedCount = count($validated['uploads']);
+        $this->reset(['uploads', 'altTexts']);
+        $this->resetPage();
+        session()->flash('asset_status', $uploadedCount . ' image' . ($uploadedCount === 1 ? '' : 's') . ' uploaded successfully.');
+    }
 
-            Asset::create([
-                'user_id' => $user->id,
-                'disk' => 'public',
-                'path' => $path,
-                'original_name' => mb_substr($this->upload->getClientOriginalName(), 0, 255),
-                'mime_type' => $this->upload->getMimeType() ?: 'application/octet-stream',
-                'size' => $this->upload->getSize(),
-                'width' => $dimensions[0] ?? null,
-                'height' => $dimensions[1] ?? null,
-                'alt_text' => $this->altText ?: null,
-            ]);
-        } catch (\Throwable $exception) {
-            Storage::disk('public')->delete($path);
-            throw $exception;
+    public function removeSelectedUpload(int $index): void
+    {
+        $upload = $this->uploads[$index] ?? null;
+
+        if ($upload instanceof TemporaryUploadedFile) {
+            $upload->delete();
         }
 
-        $this->reset(['upload', 'altText']);
-        $this->resetPage();
-        session()->flash('asset_status', 'Image uploaded successfully.');
+        unset($this->uploads[$index], $this->altTexts[$index]);
+        $this->uploads = array_values($this->uploads);
+        $this->altTexts = array_values($this->altTexts);
     }
 
     public function delete(int $id): void
@@ -107,28 +137,73 @@ new class extends Component
     @endif
 
     <section class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <h3 class="text-lg font-semibold text-gray-900">Upload an image</h3>
-        <p class="mt-1 text-sm text-gray-600">JPG, PNG, WebP, or GIF. Maximum file size: 10 MB.</p>
+        <h3 class="text-lg font-semibold text-gray-900">Upload images</h3>
+        <p class="mt-1 text-sm text-gray-600">Select up to 10 images per batch. JPG, PNG, WebP, or GIF; maximum 10 MB per image.</p>
 
-        <form wire:submit="uploadAsset" class="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <div>
-                <label for="asset-upload" class="block text-sm font-medium text-gray-700">Choose image</label>
-                <input id="asset-upload" type="file" wire:model="upload" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
-                    class="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-medium">
-                @error('upload') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                <div wire:loading wire:target="upload" class="mt-1 text-sm text-gray-500">Uploading file…</div>
+        <div x-data="{ dragging: false, uploading: false, progress: 0, selectionError: '', queue(files) {
+            const selectedFiles = Array.from(files);
+            this.selectionError = '';
+            if (selectedFiles.length === 0) return;
+            if (this.uploading) return;
+            if (($wire.uploads?.length ?? 0) + selectedFiles.length > 10) {
+                this.selectionError = 'Choose no more than 10 images in one batch.';
+                return;
+            }
+            this.uploading = true;
+            this.progress = 0;
+            $wire.uploadMultiple('uploads', selectedFiles,
+                () => { this.uploading = false; this.progress = 100; },
+                () => { this.uploading = false; this.selectionError = 'One or more files could not be uploaded.'; },
+                (event) => { this.progress = event.detail.progress; },
+                () => { this.uploading = false; }
+            );
+        } }" class="mt-4">
+            <label for="asset-uploads" tabindex="0"
+                x-on:dragenter.prevent="dragging = true"
+                x-on:dragover.prevent="dragging = true"
+                x-on:dragleave.prevent="if (!$event.currentTarget.contains($event.relatedTarget)) dragging = false"
+                x-on:drop.prevent="dragging = false; queue($event.dataTransfer.files)"
+                x-bind:class="dragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 bg-gray-50'"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500">
+                <input id="asset-uploads" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
+                    class="sr-only" x-on:change="queue($event.target.files); $event.target.value = ''">
+                <span class="text-sm font-semibold text-indigo-700">Click to select images or drag and drop them here</span>
+                <span class="mt-1 text-xs text-gray-500">Up to 10 images at a time</span>
+            </label>
+
+            <div x-cloak x-show="uploading" class="mt-2 text-sm text-gray-600" role="status">
+                Uploading files… <span x-text="Math.round(progress) + '%' "></span>
             </div>
-            <div>
-                <label for="asset-alt-text" class="block text-sm font-medium text-gray-700">Alt text <span class="font-normal text-gray-500">(optional)</span></label>
-                <input id="asset-alt-text" type="text" wire:model="altText" maxlength="255" placeholder="Describe the image"
-                    class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                @error('altText') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
-            <button type="submit" wire:loading.attr="disabled" wire:target="upload,uploadAsset"
-                class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
-                Save image
-            </button>
-        </form>
+            <p x-cloak x-show="selectionError" x-text="selectionError" class="mt-2 text-sm text-red-600" role="alert"></p>
+            @error('uploads') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+            @foreach ($errors->getMessages() as $errorKey => $messages)
+                @if (str_starts_with($errorKey, 'uploads.'))
+                    <p class="mt-2 text-sm text-red-600">{{ $messages[0] }}</p>
+                @endif
+            @endforeach
+
+            @if (count($uploads))
+                <div class="mt-4 space-y-3">
+                    <h4 class="text-sm font-semibold text-gray-800">{{ count($uploads) }} image{{ count($uploads) === 1 ? '' : 's' }} selected</h4>
+                    @foreach ($uploads as $index => $upload)
+                        <div wire:key="upload-{{ $upload->getFilename() }}" class="grid gap-3 rounded-md border border-gray-200 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+                            <p class="truncate text-sm text-gray-700" title="{{ $upload->getClientOriginalName() }}">{{ $upload->getClientOriginalName() }}</p>
+                            <div>
+                                <label for="asset-alt-{{ $index }}" class="sr-only">Alt text for {{ $upload->getClientOriginalName() }}</label>
+                                <input id="asset-alt-{{ $index }}" type="text" wire:model="altTexts.{{ $index }}" maxlength="255" placeholder="Optional alt text"
+                                    class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                @error('altTexts.' . $index) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                            </div>
+                            <button type="button" wire:click="removeSelectedUpload({{ $index }})" class="text-sm font-medium text-red-700 hover:text-red-800">Remove</button>
+                        </div>
+                    @endforeach
+                </div>
+                <button type="button" wire:click="uploadAsset" wire:loading.attr="disabled" wire:target="uploadAsset" x-bind:disabled="uploading"
+                    class="mt-4 inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
+                    Save {{ count($uploads) }} image{{ count($uploads) === 1 ? '' : 's' }}
+                </button>
+            @endif
+        </div>
     </section>
 
     <section class="mt-8">
