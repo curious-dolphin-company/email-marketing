@@ -101,6 +101,8 @@ class SendCampaignEmail implements ShouldQueue
         ) {
             $campaign->update([
                 'status' => $campaign->failed_count > 0 ? 'failed' : 'sent',
+                // Keep the original completion time when a failed send is retried.
+                'sent_at' => $campaign->sent_at ?? now(),
             ]);
         }
     }
