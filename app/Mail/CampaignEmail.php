@@ -11,6 +11,7 @@ use Illuminate\Queue\SerializesModels;
 
 use App\Models\Campaign;
 use App\Models\Subscriber;
+use App\Models\CampaignSend;
 
 class CampaignEmail extends Mailable
 {
@@ -26,7 +27,8 @@ class CampaignEmail extends Mailable
      */
     public function __construct(
         public Campaign $campaign,
-        public Subscriber|string $subscriber
+        public Subscriber|string $subscriber,
+        public ?CampaignSend $campaignSend = null
     )
     {
         $this->isTest = is_string($subscriber);
@@ -50,6 +52,19 @@ class CampaignEmail extends Mailable
         if ($unsubscribeToken) {
             $unsubscribeUrl = $isHtml ? e($this->unsubscribe_url) : $this->unsubscribe_url;
             $this->body = str_replace("{{" . $unsubscribeToken . "}}", $unsubscribeUrl, $this->body);
+        }
+
+        if ($isHtml && ! $this->isTest && $this->campaignSend?->open_token) {
+            $pixelUrl = e(route('campaign.open', ['token' => $this->campaignSend->open_token]));
+            $trackingNotice = '<p style="font-size:12px;color:#666">We use a small image to estimate email opens. Some email apps may block or preload it, so these counts can be approximate.</p>';
+            $trackingPixel = '<img src="' . $pixelUrl . '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">';
+            $trackingContent = $trackingNotice . $trackingPixel;
+
+            if (preg_match('/<\/body\s*>/i', $this->body)) {
+                $this->body = preg_replace('/<\/body\s*>/i', $trackingContent . '</body>', $this->body, 1);
+            } else {
+                $this->body .= $trackingContent;
+            }
         }
 
         $this->textBody = $isHtml ? trim(strip_tags($this->body)) : $this->body;

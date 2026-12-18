@@ -120,6 +120,30 @@ new class extends Component
             : 'Rich HTML campaigns cannot be saved because the unsubscribe URL token is not configured.';
     }
 
+    public function getCampaignReportProperty(): array
+    {
+        if (! $this->campaign) {
+            return ['sent' => 0, 'failed' => 0, 'tracked' => 0, 'opens' => 0, 'open_rate' => 0];
+        }
+
+        $sends = CampaignSend::where('campaign_id', $this->campaign->id);
+        $sent = (clone $sends)->where('status', CampaignSend::STATUS_SENT)->count();
+        $failed = (clone $sends)->where('status', CampaignSend::STATUS_FAILED)->count();
+        $tracked = (clone $sends)->where('status', CampaignSend::STATUS_SENT)->whereNotNull('open_token')->count();
+        $opens = (clone $sends)->where('status', CampaignSend::STATUS_SENT)
+            ->whereNotNull('open_token')
+            ->whereNotNull('opened_at')
+            ->count();
+
+        return [
+            'sent' => $sent,
+            'failed' => $failed,
+            'tracked' => $tracked,
+            'opens' => $opens,
+            'open_rate' => $tracked > 0 ? round(($opens / $tracked) * 100, 1) : 0,
+        ];
+    }
+
     public function preview(): void
     {
         $this->previewSubject = str_replace(
@@ -347,6 +371,7 @@ new class extends Component
                         ></textarea>
                     </div>
                     <p class="mt-1 text-sm text-gray-600">Write HTML directly. Use &#123;&#123;name&#125;&#125;, &#123;&#123;email&#125;&#125;, and your unsubscribe token in the message.</p>
+                    <p class="mt-1 text-sm text-gray-600">Sent HTML emails include a small image to estimate opens and a notice for recipients. Email apps may block or preload it.</p>
                 @else
                     <x-input.textarea
                         id="body"
@@ -465,6 +490,45 @@ new class extends Component
                     </div>
                 
                 </div>
+            @endif
+
+            @if (in_array($campaign->status, [Campaign::STATUS_SENT, Campaign::STATUS_FAILED], true))
+                @php($report = $this->campaignReport)
+                <section class="rounded-lg border border-gray-200 bg-gray-50 p-5" aria-labelledby="campaign-report-title">
+                    <h3 id="campaign-report-title" class="text-lg font-semibold text-gray-900">Campaign report</h3>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div class="rounded-md bg-white p-4 shadow-sm">
+                            <p class="text-sm text-gray-600">Sent</p>
+                            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['sent']) }}</p>
+                        </div>
+                        <div class="rounded-md bg-white p-4 shadow-sm">
+                            <p class="text-sm text-gray-600">Failed</p>
+                            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['failed']) }}</p>
+                        </div>
+                        @if ($campaign->template === Campaign::TEMPLATE_RICH_HTML)
+                            <div class="rounded-md bg-white p-4 shadow-sm">
+                                <p class="text-sm text-gray-600">Unique tracked opens</p>
+                                <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['opens']) }}</p>
+                            </div>
+                            <div class="rounded-md bg-white p-4 shadow-sm">
+                                <p class="text-sm text-gray-600">Tracked open rate</p>
+                                <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['open_rate'], 1) }}%</p>
+                            </div>
+                        @endif
+                    </div>
+                    @if ($campaign->template === Campaign::TEMPLATE_RICH_HTML)
+                        <p class="mt-3 text-sm text-gray-600">
+                            @if ($report['tracked'] > 0)
+                                Open rate is based on {{ number_format($report['tracked']) }} successfully sent email{{ $report['tracked'] === 1 ? '' : 's' }} with tracking enabled.
+                            @else
+                                No sends in this campaign have open tracking data. Tracking applies to HTML emails sent after this feature is enabled.
+                            @endif
+                            Opens are estimates: email apps may block or preload the tracking image.
+                        </p>
+                    @else
+                        <p class="mt-3 text-sm text-gray-600">Open tracking is available for HTML campaigns only.</p>
+                    @endif
+                </section>
             @endif
         @endif
 

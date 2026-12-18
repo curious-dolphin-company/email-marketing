@@ -19,12 +19,15 @@ class CampaignSend extends Model
         'error',
         'status',
         'sent_at',
+        'open_token',
+        'opened_at',
     ];
 
     protected function casts(): array
     {
         return [
             'sent_at' => 'datetime',
+            'opened_at' => 'datetime',
         ];
     }
 

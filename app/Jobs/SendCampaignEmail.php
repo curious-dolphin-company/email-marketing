@@ -9,6 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 use App\Mail\CampaignEmail;
 use App\Models\Campaign;
@@ -60,10 +61,14 @@ class SendCampaignEmail implements ShouldQueue
         if ($campaignSend->status === 'sent') {
             return;
         }
+
+        if ($campaign->template === Campaign::TEMPLATE_RICH_HTML && ! $campaignSend->open_token) {
+            $campaignSend->update(['open_token' => (string) Str::uuid()]);
+        }
     
         try {
             Mail::to($subscriber->email)
-                ->send(new CampaignEmail($campaign, $subscriber));
+                ->send(new CampaignEmail($campaign, $subscriber, $campaignSend));
     
             $campaignSend->update([
                 'status'  => 'sent',

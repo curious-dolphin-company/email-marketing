@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UnsubscribeController;
 use App\Http\Controllers\SubscribeController;
+use App\Http\Controllers\CampaignOpenController;
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Campaigns\CampaignList;
 use App\Livewire\Campaigns\CampaignForm;
@@ -20,6 +21,10 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::get('/subscribe/{publicId}', [SubscribeController::class, 'show'])->name('subscribe.show');
     Route::post('/subscribe/{publicId}', [SubscribeController::class, 'store'])->name('subscribe.store');
 });
+
+Route::get('/tracking/campaign-open/{token}', [CampaignOpenController::class, 'pixel'])
+    ->whereUuid('token')
+    ->name('campaign.open');
 
 /*
 |--------------------------------------------------------------------------

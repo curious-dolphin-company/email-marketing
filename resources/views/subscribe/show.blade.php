@@ -3,7 +3,7 @@
         <section class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-200 sm:p-10">
             <p class="text-sm font-semibold tracking-[0.18em] text-indigo-600">{{ $owner->name }}</p>
             <h1 class="mt-3 text-3xl font-bold tracking-tight text-gray-900">Join the mailing list</h1>
-            <p class="mt-3 text-gray-600">Sign up to receive future updates. You can unsubscribe at any time.</p>
+            <p class="mt-3 text-gray-600">Sign up to receive future updates. You can unsubscribe at any time. Emails may include a small image to estimate opens; some email apps block or preload it, so counts can be approximate.</p>
 
             @if (session('subscribe_status'))
                 <div role="status" class="mt-6 rounded-lg bg-green-50 p-4 text-sm text-green-800">
