@@ -5,7 +5,7 @@
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your account's profile information and email address.") }}
+            {{ __("Update your account's profile information.") }}
         </p>
     </header>
 
@@ -25,8 +25,8 @@
 
         <div>
             <x-input.label for="email" :value="__('Email')" />
-            <x-input.text id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input.error class="mt-1" :messages="$errors->get('email')" />
+            <x-input.text id="email" type="email" class="mt-1 block w-full bg-gray-100 cursor-not-allowed" :value="$user->email" disabled readonly autocomplete="username" />
+            <p class="mt-1 text-sm text-gray-600">{{ __('Your email address cannot be changed.') }}</p>
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
