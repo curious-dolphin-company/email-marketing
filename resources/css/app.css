@@ -5,3 +5,34 @@
 [x-cloak] {
     display: none !important;
 }
+
+@layer base {
+    body {
+        @apply text-navy;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-heading;
+    }
+
+    /* Visible keyboard focus in the brand aqua/navy */
+    :focus-visible {
+        outline: 2px solid #2BA8B8;
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .brand-panel {
+        @apply overflow-hidden rounded-xl border border-aqua-pale bg-white p-6 shadow-card;
+    }
+
+    .brand-link {
+        @apply font-medium text-navy underline decoration-aqua decoration-2 underline-offset-2 hover:decoration-navy;
+    }
+}

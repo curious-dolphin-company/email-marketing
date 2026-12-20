@@ -59,10 +59,11 @@ new class extends Component
 ?>
 
 <div>
-    <div class="flex justify-between items-center mb-4">
-        <p class="text-gray-600">{{ __('Manage your subscribers.') }}</p>
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-blue-grey">{{ __('Manage your subscribers.') }}</p>
 
-        <form wire:submit="applySearch" class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="flex flex-wrap items-center gap-2">
+        <form wire:submit="applySearch" class="flex w-full items-center gap-2 sm:w-auto">
             <x-input.text
                 type="text"
                 wire:model.defer="search"
@@ -87,6 +88,7 @@ new class extends Component
         >
                 {{ __('New Subscriber') }}
         </x-button.primary>
+        </div>
     </div>
 
     @if (session('success'))
@@ -97,24 +99,24 @@ new class extends Component
 
     <table class="w-full border-collapse">
         <thead>
-        <tr class="border-b text-left">
-            <th class="py-2">Name</th>
-            <th>Email</th>
-            <th>Status</th>
-            <th></th>
+        <tr class="border-b border-aqua-pale text-left font-heading text-xs font-semibold uppercase tracking-wide text-blue-grey">
+            <th class="py-3 pe-3">Name</th>
+            <th class="py-3 pe-3">Email</th>
+            <th class="py-3 pe-3">Status</th>
+            <th class="py-3"><span class="sr-only">Actions</span></th>
         </tr>
         </thead>
 
         <tbody>
         @forelse ($this->subscribers as $subscriber)
-            <tr class="border-b">
-                <td class="py-2">
-                    <a href="{{ route('subscribers.edit', $subscriber->id) }}" class="text-blue-600">
+            <tr class="border-b border-aqua-pale transition-colors hover:bg-mist">
+                <td class="py-3 pe-3">
+                    <a href="{{ route('subscribers.edit', $subscriber->id) }}" class="text-navy underline decoration-aqua decoration-2 underline-offset-4 hover:decoration-navy">
                         {{ empty($subscriber->name) ? '[Empty Name]' : $subscriber->name }}
                     </a>
                 </td>
 
-                <td class="py-2">{{ $subscriber->email }}</td>
+                <td class="py-3 pe-3">{{ $subscriber->email }}</td>
 
                 <td>
                     <x-status-badge :status="$subscriber->status" >
@@ -122,12 +124,12 @@ new class extends Component
                     </x-status-badge>
                 </td>
 
-                <td class="text-right space-x-2">
+                <td class="py-3 text-right whitespace-nowrap space-x-1 [&>button]:rounded-md [&>button]:px-2 [&>button]:py-1 [&>button]:font-medium [&>button]:hover:bg-mist">
                     @if ($subscriber->isActive())
                         <button
                             wire:click="unsubscribe({{ $subscriber->id }})"
                             wire:confirm="Are you sure?"
-                            class="text-yellow-600">
+                            class="text-amber-700 hover:text-amber-800">
                             Unsubscribe
                         </button>
                     @else
@@ -135,14 +137,14 @@ new class extends Component
                     <button
                         wire:click="delete({{ $subscriber->id }})"
                         wire:confirm="Are you sure?"
-                        class="text-red-600">
+                        class="text-red-700">
                         Delete
                     </button>
                 </td>
             </tr>
         @empty
             <tr>
-                <td colspan="3" class="py-4 text-center text-gray-500">
+                <td colspan="4" class="py-8 text-center text-blue-grey">
                     No subscribers yet.
                 </td>
             </tr>

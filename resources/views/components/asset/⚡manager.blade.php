@@ -130,15 +130,15 @@ new class extends Component
     @php($assets = $this->assets)
 
     @if (session('asset_status'))
-        <div role="status" class="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-800">{{ session('asset_status') }}</div>
+        <div role="status" class="mb-4 rounded-md bg-aqua-pale p-3 text-sm text-navy">{{ session('asset_status') }}</div>
     @endif
     @if (session('asset_error'))
         <div role="alert" class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-800">{{ session('asset_error') }}</div>
     @endif
 
-    <section class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <h3 class="text-lg font-semibold text-gray-900">Upload images</h3>
-        <p class="mt-1 text-sm text-gray-600">Select up to 10 images per batch. JPG, PNG, WebP, or GIF; maximum 10 MB per image.</p>
+    <section class="rounded-xl bg-white p-6 shadow-card ring-1 ring-aqua-pale">
+        <h3 class="font-heading text-lg font-semibold text-navy">Upload images</h3>
+        <p class="mt-1 text-sm text-blue-grey">Select up to 10 images per batch. JPG, PNG, WebP, or GIF; maximum 10 MB per image.</p>
 
         <div x-data="{ dragging: false, uploading: false, progress: 0, selectionError: '', queue(files) {
             const selectedFiles = Array.from(files);
@@ -163,43 +163,43 @@ new class extends Component
                 x-on:dragover.prevent="dragging = true"
                 x-on:dragleave.prevent="if (!$event.currentTarget.contains($event.relatedTarget)) dragging = false"
                 x-on:drop.prevent="dragging = false; queue($event.dataTransfer.files)"
-                x-bind:class="dragging ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 bg-gray-50'"
-                class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500">
+                x-bind:class="dragging ? 'border-aqua-dark bg-aqua-pale' : 'border-blue-grey/40 bg-mist'"
+                class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition focus-within:outline-none focus-within:ring-2 focus-within:ring-aqua-dark">
                 <input id="asset-uploads" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"
                     class="sr-only" x-on:change="queue($event.target.files); $event.target.value = ''">
-                <span class="text-sm font-semibold text-indigo-700">Click to select images or drag and drop them here</span>
-                <span class="mt-1 text-xs text-gray-500">Up to 10 images at a time</span>
+                <span class="font-heading text-sm font-semibold text-navy">Click to select images or drag and drop them here</span>
+                <span class="mt-1 text-xs text-blue-grey">Up to 10 images at a time</span>
             </label>
 
-            <div x-cloak x-show="uploading" class="mt-2 text-sm text-gray-600" role="status">
+            <div x-cloak x-show="uploading" class="mt-2 text-sm text-blue-grey" role="status">
                 Uploading files… <span x-text="Math.round(progress) + '%' "></span>
             </div>
-            <p x-cloak x-show="selectionError" x-text="selectionError" class="mt-2 text-sm text-red-600" role="alert"></p>
-            @error('uploads') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+            <p x-cloak x-show="selectionError" x-text="selectionError" class="mt-2 text-sm text-red-700" role="alert"></p>
+            @error('uploads') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
             @foreach ($errors->getMessages() as $errorKey => $messages)
                 @if (str_starts_with($errorKey, 'uploads.'))
-                    <p class="mt-2 text-sm text-red-600">{{ $messages[0] }}</p>
+                    <p class="mt-2 text-sm text-red-700">{{ $messages[0] }}</p>
                 @endif
             @endforeach
 
             @if (count($uploads))
                 <div class="mt-4 space-y-3">
-                    <h4 class="text-sm font-semibold text-gray-800">{{ count($uploads) }} image{{ count($uploads) === 1 ? '' : 's' }} selected</h4>
+                    <h4 class="font-heading text-sm font-semibold text-navy">{{ count($uploads) }} image{{ count($uploads) === 1 ? '' : 's' }} selected</h4>
                     @foreach ($uploads as $index => $upload)
-                        <div wire:key="upload-{{ $upload->getFilename() }}" class="grid gap-3 rounded-md border border-gray-200 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-                            <p class="truncate text-sm text-gray-700" title="{{ $upload->getClientOriginalName() }}">{{ $upload->getClientOriginalName() }}</p>
+                        <div wire:key="upload-{{ $upload->getFilename() }}" class="grid gap-3 rounded-md border border-aqua-pale p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+                            <p class="truncate text-sm text-navy" title="{{ $upload->getClientOriginalName() }}">{{ $upload->getClientOriginalName() }}</p>
                             <div>
                                 <label for="asset-alt-{{ $index }}" class="sr-only">Alt text for {{ $upload->getClientOriginalName() }}</label>
                                 <input id="asset-alt-{{ $index }}" type="text" wire:model="altTexts.{{ $index }}" maxlength="255" placeholder="Optional alt text"
-                                    class="block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                                @error('altTexts.' . $index) <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                    class="block w-full rounded-md border-blue-grey/40 text-sm shadow-sm focus:border-aqua-dark focus:ring-aqua-dark">
+                                @error('altTexts.' . $index) <p class="mt-1 text-xs text-red-700">{{ $message }}</p> @enderror
                             </div>
                             <button type="button" wire:click="removeSelectedUpload({{ $index }})" class="text-sm font-medium text-red-700 hover:text-red-800">Remove</button>
                         </div>
                     @endforeach
                 </div>
                 <button type="button" wire:click="uploadAsset" wire:loading.attr="disabled" wire:target="uploadAsset" x-bind:disabled="uploading"
-                    class="mt-4 inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
+                    class="mt-4 inline-flex items-center justify-center rounded-lg bg-navy px-4 py-2 font-heading text-sm font-semibold text-white shadow-sm hover:bg-navy-light focus:outline-none focus:ring-2 focus:ring-aqua-dark focus:ring-offset-2 disabled:opacity-50">
                     Save {{ count($uploads) }} image{{ count($uploads) === 1 ? '' : 's' }}
                 </button>
             @endif
@@ -209,36 +209,36 @@ new class extends Component
     <section class="mt-8">
         <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h3 class="text-lg font-semibold text-gray-900">Your assets</h3>
-                <p class="text-sm text-gray-600">Image links are public so recipients’ email apps can load them.</p>
+                <h3 class="font-heading text-lg font-semibold text-navy">Your assets</h3>
+                <p class="text-sm text-blue-grey">Image links are public so recipients’ email apps can load them.</p>
             </div>
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search filenames"
                 aria-label="Search asset filenames"
-                class="w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:w-64">
+                class="w-full rounded-md border-blue-grey/40 text-sm shadow-sm focus:border-aqua-dark focus:ring-aqua-dark sm:w-64">
         </div>
 
         @if ($assets->count())
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($assets as $asset)
-                    <article wire:key="asset-{{ $asset->id }}" class="overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-200">
-                        <div class="flex h-44 items-center justify-center bg-gray-50 p-3">
+                    <article wire:key="asset-{{ $asset->id }}" class="overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-aqua-pale">
+                        <div class="flex h-44 items-center justify-center bg-mist p-3">
                             <img src="{{ $asset->url }}" alt="{{ $asset->alt_text ?? '' }}" class="max-h-full max-w-full object-contain">
                         </div>
                         <div class="space-y-3 p-4">
                             <div>
-                                <h4 class="truncate text-sm font-semibold text-gray-900" title="{{ $asset->original_name }}">{{ $asset->original_name }}</h4>
-                                <p class="mt-1 text-xs text-gray-500">
+                                <h4 class="truncate text-sm font-semibold text-navy" title="{{ $asset->original_name }}">{{ $asset->original_name }}</h4>
+                                <p class="mt-1 text-xs text-blue-grey">
                                     {{ number_format($asset->size / 1024, 1) }} KB
                                     @if ($asset->width && $asset->height) · {{ $asset->width }} × {{ $asset->height }} px @endif
                                 </p>
                             </div>
                             <div class="flex gap-2">
                                 <input type="text" readonly value="{{ $asset->url }}" aria-label="Public URL for {{ $asset->original_name }}"
-                                    onclick="this.select()" class="min-w-0 flex-1 rounded-md border-gray-300 bg-gray-50 text-xs text-gray-600">
+                                    onclick="this.select()" class="min-w-0 flex-1 rounded-md border-blue-grey/40 bg-mist text-xs text-blue-grey">
                                 <button type="button" x-data="{ copied: false }"
                                     x-on:click="navigator.clipboard.writeText($el.dataset.url).then(() => { copied = true; setTimeout(() => copied = false, 1500) })"
                                     data-url="{{ $asset->url }}" :aria-label="copied ? 'Copied image URL' : 'Copy image URL'"
-                                    class="rounded-md border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">
+                                    class="rounded-md border border-blue-grey/40 px-3 py-2 text-xs font-medium text-navy hover:bg-aqua-pale">
                                     <span x-text="copied ? 'Copied' : 'Copy URL'"></span>
                                 </button>
                             </div>
@@ -251,7 +251,7 @@ new class extends Component
             </div>
             <div class="mt-6">{{ $assets->links() }}</div>
         @else
-            <div class="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-12 text-center text-sm text-gray-600">
+            <div class="rounded-lg border border-dashed border-blue-grey/40 bg-white px-6 py-12 text-center text-sm text-blue-grey">
                 {{ $search ? 'No images match that filename.' : 'No images yet. Upload your first image above.' }}
             </div>
         @endif

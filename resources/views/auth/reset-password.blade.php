@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <h1 class="mb-6 font-heading text-xl font-bold text-navy">{{ __('Reset password') }}</h1>
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 
@@ -30,9 +32,9 @@
             <x-input.error :messages="$errors->get('password_confirmation')" class="mt-1" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="flex items-center justify-end mt-6">
             <x-button.primary>
-                {{ __('Reset Password') }}
+                {{ __('Reset password') }}
             </x-button.primary>
         </div>
     </form>

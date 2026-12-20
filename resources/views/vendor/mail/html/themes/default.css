@@ -3,7 +3,7 @@
 body,
 body *:not(html):not(style):not(br):not(tr):not(code) {
     box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
     position: relative;
 }
@@ -11,7 +11,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 body {
     -webkit-text-size-adjust: none;
     background-color: #ffffff;
-    color: #52525b;
+    color: #00204a;
     height: 100%;
     line-height: 1.4;
     margin: 0;
@@ -28,7 +28,7 @@ blockquote {
 }
 
 a {
-    color: #18181b;
+    color: #00204a;
 }
 
 a img {
@@ -38,7 +38,8 @@ a img {
 /* Typography */
 
 h1 {
-    color: #18181b;
+    color: #00204a;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -80,7 +81,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #fafafa;
+    background-color: #f3fafb;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -103,9 +104,11 @@ img {
 }
 
 .header a {
-    color: #18181b;
+    color: #00204a;
+    font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
     font-size: 19px;
     font-weight: bold;
+    letter-spacing: 0.01em;
     text-decoration: none;
 }
 
@@ -125,9 +128,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #fafafa;
-    border-bottom: 1px solid #fafafa;
-    border-top: 1px solid #fafafa;
+    background-color: #f3fafb;
+    border-bottom: 1px solid #f3fafb;
+    border-top: 1px solid #f3fafb;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -138,10 +141,10 @@ img {
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
     background-color: #ffffff;
-    border-color: #e4e4e7;
-    border-radius: 4px;
+    border-color: #ddfbfc;
+    border-radius: 8px;
     border-width: 1px;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px 0 rgba(0, 32, 74, 0.08), 0 1px 2px -1px rgba(0, 32, 74, 0.08);
     margin: 0 auto;
     padding: 0;
     width: 570px;
@@ -154,7 +157,7 @@ img {
 /* Subcopy */
 
 .subcopy {
-    border-top: 1px solid #e4e4e7;
+    border-top: 1px solid #ddfbfc;
     margin-top: 25px;
     padding-top: 25px;
 }
@@ -176,13 +179,13 @@ img {
 }
 
 .footer p {
-    color: #a1a1aa;
+    color: #52677f;
     font-size: 12px;
     text-align: center;
 }
 
 .footer a {
-    color: #a1a1aa;
+    color: #52677f;
     text-decoration: underline;
 }
 
@@ -197,13 +200,13 @@ img {
 }
 
 .table th {
-    border-bottom: 1px solid #e4e4e7;
+    border-bottom: 1px solid #ddfbfc;
     margin: 0;
     padding-bottom: 8px;
 }
 
 .table td {
-    color: #52525b;
+    color: #00204a;
     font-size: 15px;
     line-height: 18px;
     margin: 0;
@@ -239,11 +242,11 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #18181b;
-    border-bottom: 8px solid #18181b;
-    border-left: 18px solid #18181b;
-    border-right: 18px solid #18181b;
-    border-top: 8px solid #18181b;
+    background-color: #00204a;
+    border-bottom: 8px solid #00204a;
+    border-left: 18px solid #00204a;
+    border-right: 18px solid #00204a;
+    border-top: 8px solid #00204a;
 }
 
 .button-green,
@@ -267,18 +270,18 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #18181b solid 4px;
+    border-left: #70dde8 solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
-    background-color: #fafafa;
-    color: #52525b;
+    background-color: #f3fafb;
+    color: #00204a;
     padding: 16px;
 }
 
 .panel-content p {
-    color: #52525b;
+    color: #00204a;
 }
 
 .panel-item {

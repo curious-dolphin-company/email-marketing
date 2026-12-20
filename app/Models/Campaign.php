@@ -63,7 +63,9 @@ class Campaign extends Model
      */
      public function isEditable(): bool
     {
-        return $this->status === self::STATUS_DRAFT || ($this->status === self::STATUS_SCHEDULED && $this->scheduled_at->diffInSeconds(now()) < -120);
+        return $this->status === self::STATUS_DRAFT
+            || ($this->status === self::STATUS_SCHEDULED
+                && ($this->scheduled_at === null || $this->scheduled_at->diffInSeconds(now()) < -120));
     }
 
     public function isDraft(): bool

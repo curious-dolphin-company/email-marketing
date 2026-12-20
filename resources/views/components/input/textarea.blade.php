@@ -1,11 +1,6 @@
 @props(['disabled' => false])
 
-<textarea 
-	@disabled($disabled) 
-	{{ $attributes->merge(['class' => 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm']) }}
->
-</textarea>
-<!-- <textarea
-    class="w-full border rounded px-3 py-2 font-mono"
+<textarea
+	@disabled($disabled)
+	{{ $attributes->merge(['class' => 'border-blue-grey/40 bg-white text-navy placeholder-blue-grey/60 focus:border-aqua-dark focus:ring-aqua-dark rounded-lg shadow-sm']) }}
 ></textarea>
- -->

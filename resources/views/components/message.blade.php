@@ -3,13 +3,13 @@
 ])
 
 @php
-	$klass = 'rounded px-4 py-2 ';
+	$klass = 'rounded-lg border px-4 py-3 text-sm ';
 	$klass .= match ($severity) {
-		'success' => ' bg-green-100 text-green-800',
-		'warn' => ' bg-orange-100 text-orange-800',
-		'danger' => ' bg-red-100 text-red-800',
-		'info' => ' bg-blue-100 text-blue-800',
-		default => ' bg-blue-100 text-blue-800',
+		'success' => ' border-aqua bg-aqua-pale text-navy',
+		'warn' => ' border-amber-300 bg-amber-50 text-amber-900',
+		'danger' => ' border-red-200 bg-red-50 text-red-800',
+		'info' => ' border-aqua bg-mist text-navy',
+		default => ' border-aqua bg-mist text-navy',
 	};
 
 @endphp

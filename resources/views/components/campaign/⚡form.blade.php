@@ -323,28 +323,28 @@ new class extends Component
         @if ((!$campaign || $campaign->isEditable()) && !session()->has('created'))
             {{-- Name --}}
             <div>
-                <x-input.label for="name">{{ __('Campaign Name') }}</x-input.label>
+                <x-input.label for="name">{{ __('Campaign name') }}</x-input.label>
                 <x-input.text id="name" class="block mt-1 w-full" wire:model.defer="name" autofocus />
                 <x-input.error :messages="$errors->get('name')" class="mt-1" />
             </div>
 
             {{-- Subject --}}
             <div>
-                <x-input.label for="subject">{{ __('Email Subject') }}</x-input.label>
+                <x-input.label for="subject">{{ __('Email subject') }}</x-input.label>
                 <x-input.text id="subject" class="block mt-1 w-full" wire:model.defer="subject" />
                 <x-input.error :messages="$errors->get('subject')" class="mt-1" />
             </div>
 
             {{-- Body --}}
             <div>
-                <x-input.label for="body">{{ __('Email Body') }}</x-input.label>
+                <x-input.label for="body">{{ __('Email body') }}</x-input.label>
 
                 <div class="grid sm:grid-cols-2 gap-2 mb-2">
-                    <x-input.radio id="template-text-only" wire:model.live="template" value="text-only" >{{ __('Text Only') }}</x-input.radio>
+                    <x-input.radio id="template-text-only" wire:model.live="template" value="text-only" >{{ __('Text only') }}</x-input.radio>
                     <x-input.radio id="template-rich-html" wire:model.live="template" value="rich-html" >{{ __('Rich HTML') }}</x-input.radio>
 <!--                   <label for="hs-radio-in-form" class="flex items-center p-3 w-full bg-layer border border-layer-line rounded-lg text-sm focus:border-primary-focus focus:ring-primary-focus">
                     <input type="radio" wire:model.defer="template" value="text-only" class="shrink-0 size-4 bg-transparent border-line-3 rounded-full shadow-2xs text-primary focus:ring-0 focus:ring-offset-0 checked:bg-primary-checked checked:border-primary-checked disabled:opacity-50 disabled:pointer-events-none" id="hs-radio-in-form">
-                    <span class="text-sm ms-3 text-muted-foreground-1">{{ __('Text Only') }}</span>
+                    <span class="text-sm ms-3 text-muted-foreground-1">{{ __('Text only') }}</span>
                   </label>
 
                   <label for="hs-radio-checked-in-form" class="flex items-center p-3 w-full bg-layer border border-layer-line rounded-lg text-sm focus:border-primary-focus focus:ring-primary-focus">
@@ -354,8 +354,8 @@ new class extends Component
  -->                </div>
 
                 @if ($template === \App\Models\Campaign::TEMPLATE_RICH_HTML)
-                    <div class="overflow-hidden rounded-md border border-gray-300 bg-slate-950">
-                        <div class="flex items-center justify-between border-b border-slate-700 px-3 py-2 text-xs text-slate-300">
+                    <div class="overflow-hidden rounded-lg border border-aqua-pale bg-mist">
+                        <div class="flex items-center justify-between border-b border-aqua-pale bg-aqua-pale/50 px-3 py-2 font-heading text-xs font-semibold text-navy">
                             <span>HTML source</span>
                             <span>HTML</span>
                         </div>
@@ -366,12 +366,12 @@ new class extends Component
                             spellcheck="false"
                             autocapitalize="off"
                             autocomplete="off"
-                            class="block w-full resize-y border-0 bg-slate-950 px-4 py-3 font-mono text-sm leading-6 text-emerald-100 placeholder-slate-500 focus:ring-0"
+                            class="block w-full resize-y border-0 bg-mist px-4 py-3 font-mono text-sm leading-6 text-navy placeholder-blue-grey focus:ring-0"
                             placeholder="&lt;h1&gt;Hello &#123;&#123;name&#125;&#125;&lt;/h1&gt;"
                         ></textarea>
                     </div>
-                    <p class="mt-1 text-sm text-gray-600">Write HTML directly. Use &#123;&#123;name&#125;&#125;, &#123;&#123;email&#125;&#125;, and your unsubscribe token in the message.</p>
-                    <p class="mt-1 text-sm text-gray-600">Sent HTML emails include a small image to estimate opens and a notice for recipients. Email apps may block or preload it.</p>
+                    <p class="mt-2 text-sm text-blue-grey">Write HTML directly. Use &#123;&#123;name&#125;&#125;, &#123;&#123;email&#125;&#125;, and your unsubscribe token in the message.</p>
+                    <p class="mt-1 text-sm text-blue-grey">Sent HTML emails include a small image to estimate opens and a notice for recipients. Email apps may block or preload it.</p>
                 @else
                     <x-input.textarea
                         id="body"
@@ -381,17 +381,19 @@ new class extends Component
                     ></x-input.textarea>
                 @endif
                 <x-input.error :messages="$errors->get('body')" class="mt-1" />
-                <button type="button" wire:click="preview" class="mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-                    Preview email
-                </button>
-                <button type="button" wire:click="openTestEmailDialog" class="ml-2 mt-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-                    Send test email
-                </button>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <x-button.secondary type="button" wire:click="preview">
+                        Preview email
+                    </x-button.secondary>
+                    <x-button.secondary type="button" wire:click="openTestEmailDialog">
+                        Send test email
+                    </x-button.secondary>
+                </div>
             </div>
 
             {{-- Scheduled At --}}
             <div>
-                <x-input.label for="scheduled_at">{{ __('Scheduled At') }}</x-input.label>
+                <x-input.label for="scheduled_at">{{ __('Scheduled at') }}</x-input.label>
                 <x-input.text 
                     id="scheduled_at" 
                     class="block mt-1 w-full" 
@@ -403,87 +405,74 @@ new class extends Component
         @else
             {{-- Name --}}
             <div>
-                <label class="block text-sm font-medium mb-1">
-                    Campaign Name
-                </label>
-                <p>{{ $campaign->name }}</p>
+                <x-input.label>Campaign name</x-input.label>
+                <p class="mt-1 text-navy">{{ $campaign->name }}</p>
             </div>
 
             {{-- Subject --}}
             <div>
-                <label class="block text-sm font-medium mb-1">
-                    Email Subject
-                </label>
-                <p>{{ $campaign->subject }}</p>
+                <x-input.label>Email subject</x-input.label>
+                <p class="mt-1 text-navy">{{ $campaign->subject }}</p>
             </div>
 
             {{-- Body --}}
             <div>
-                <label class="block text-sm font-medium mb-1">
-                    Email Body
-                </label>
+                <x-input.label>Email body</x-input.label>
                 @if ($campaign->template === \App\Models\Campaign::TEMPLATE_RICH_HTML)
                     <iframe
                         title="Rendered campaign email"
                         sandbox=""
                         srcdoc="{{ $displayBodyPreviewHtml }}"
-                        class="min-h-[420px] w-full rounded-md border border-gray-200 bg-white"
+                        class="mt-1 min-h-[420px] w-full rounded-lg border border-aqua-pale bg-white"
                     ></iframe>
                 @else
-                    <p class="whitespace-pre-wrap">{{ $campaign->body }}</p>
+                    <div class="mt-1 rounded-lg border border-aqua-pale bg-mist p-4">
+                        <p class="whitespace-pre-wrap text-navy">{{ $campaign->body }}</p>
+                    </div>
                 @endif
             </div>
 
             {{-- Scheduled At --}}
             <div>
-                <label class="block text-sm font-medium mb-1">
-                    Scheduled At
-                </label>
-                <p>
-                    {{ $campaign->scheduled_at }} 
-                    ({{ $campaign->scheduled_at->diffForHumans(now(), ['parts' => 2]) }})
+                <x-input.label>Scheduled at</x-input.label>
+                <p class="mt-1 text-navy">
+                    @if ($campaign->scheduled_at)
+                        {{ $campaign->scheduled_at }}
+                        ({{ $campaign->scheduled_at->diffForHumans(now(), ['parts' => 2]) }})
+                    @else
+                        {{ __('Not scheduled') }}
+                    @endif
                 </p>
             </div>
         
             {{-- Status --}}
             <div>
-                <label class="block text-sm font-medium mb-1">
-                    Status
-                </label>
-                <p>
-                    <span 
-                        @class([
-                            'px-2 py-1 text-sm rounded text-white',
-                            'bg-gray-500' => $campaign->isDraft(),
-                            'bg-yellow-500' => $campaign->isScheduled(),
-                            'bg-green-500' => $campaign->isSent(),
-                            'bg-blue-500' =>  $campaign->isSending(),
-                            'bg-red-500' =>  $campaign->isFailed(),
-                        ])
-                    >
+                <x-input.label>Status</x-input.label>
+                <p class="mt-1">
+                    <x-status-badge :status="$campaign->status">
                         {{ ucfirst($campaign->status) }}
-                    </span>
+                    </x-status-badge>
                 </p>
             </div>
             @if ($campaign->isSending())
                 <div wire:poll.2s>
                 
                     <div class="mt-2 space-y-1">
-                        <div class="text-sm text-gray-600">
+                        <div class="text-sm text-blue-grey">
                             Sending… {{ $campaign->sent_count + $campaign->failed_count }}
                             / {{ $campaign->total_recipients }}
                         </div>
 
                         {{-- Progress bar --}}
-                        <div class="w-full bg-gray-200 rounded h-2 overflow-hidden">
+                        <div class="w-full bg-aqua-pale rounded-full h-2 overflow-hidden">
                             <div
-                                class="bg-blue-600 h-2 transition-all duration-500"
+                                class="bg-aqua-dark h-2 rounded-full transition-all duration-500"
                                 style="width: {{ $campaign->progress_percent }}%"
                             ></div>
                         </div>
 
                         @if ($campaign->failed_count > 0)
-                            <div class="text-sm text-red-600">
+                            <div class="text-sm text-red-700">
                                 {{ $campaign->failed_count }} failed
                             </div>
                         @endif
@@ -494,30 +483,30 @@ new class extends Component
 
             @if (in_array($campaign->status, [Campaign::STATUS_SENT, Campaign::STATUS_FAILED], true))
                 @php($report = $this->campaignReport)
-                <section class="rounded-lg border border-gray-200 bg-gray-50 p-5" aria-labelledby="campaign-report-title">
-                    <h3 id="campaign-report-title" class="text-lg font-semibold text-gray-900">Campaign report</h3>
+                <section class="rounded-xl border border-aqua-pale bg-mist p-5" aria-labelledby="campaign-report-title">
+                    <h3 id="campaign-report-title" class="font-heading text-lg font-semibold text-navy">Campaign report</h3>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div class="rounded-md bg-white p-4 shadow-sm">
-                            <p class="text-sm text-gray-600">Sent</p>
-                            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['sent']) }}</p>
+                        <div class="rounded-lg border border-aqua-pale bg-white p-4 shadow-card">
+                            <p class="font-heading text-sm font-semibold text-blue-grey">Sent</p>
+                            <p class="mt-1 font-heading text-2xl font-bold text-navy">{{ number_format($report['sent']) }}</p>
                         </div>
-                        <div class="rounded-md bg-white p-4 shadow-sm">
-                            <p class="text-sm text-gray-600">Failed</p>
-                            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['failed']) }}</p>
+                        <div class="rounded-lg border border-aqua-pale bg-white p-4 shadow-card">
+                            <p class="font-heading text-sm font-semibold text-blue-grey">Failed</p>
+                            <p class="mt-1 font-heading text-2xl font-bold text-navy">{{ number_format($report['failed']) }}</p>
                         </div>
                         @if ($campaign->template === Campaign::TEMPLATE_RICH_HTML)
-                            <div class="rounded-md bg-white p-4 shadow-sm">
-                                <p class="text-sm text-gray-600">Unique tracked opens</p>
-                                <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['opens']) }}</p>
+                            <div class="rounded-lg border border-aqua-pale bg-white p-4 shadow-card">
+                                <p class="font-heading text-sm font-semibold text-blue-grey">Unique tracked opens</p>
+                                <p class="mt-1 font-heading text-2xl font-bold text-navy">{{ number_format($report['opens']) }}</p>
                             </div>
-                            <div class="rounded-md bg-white p-4 shadow-sm">
-                                <p class="text-sm text-gray-600">Tracked open rate</p>
-                                <p class="mt-1 text-2xl font-semibold text-gray-900">{{ number_format($report['open_rate'], 1) }}%</p>
+                            <div class="rounded-lg border border-aqua-pale bg-white p-4 shadow-card">
+                                <p class="font-heading text-sm font-semibold text-blue-grey">Tracked open rate</p>
+                                <p class="mt-1 font-heading text-2xl font-bold text-navy">{{ number_format($report['open_rate'], 1) }}%</p>
                             </div>
                         @endif
                     </div>
                     @if ($campaign->template === Campaign::TEMPLATE_RICH_HTML)
-                        <p class="mt-3 text-sm text-gray-600">
+                        <p class="mt-3 text-sm text-blue-grey">
                             @if ($report['tracked'] > 0)
                                 Open rate is based on {{ number_format($report['tracked']) }} successfully sent email{{ $report['tracked'] === 1 ? '' : 's' }} with tracking enabled.
                             @else
@@ -526,43 +515,34 @@ new class extends Component
                             Opens are estimates: email apps may block or preload the tracking image.
                         </p>
                     @else
-                        <p class="mt-3 text-sm text-gray-600">Open tracking is available for HTML campaigns only.</p>
+                        <p class="mt-3 text-sm text-blue-grey">Open tracking is available for HTML campaigns only.</p>
                     @endif
                 </section>
             @endif
         @endif
 
         {{-- Actions --}}
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-3">
             @if (session()->has('created'))
-            <button
-            wire:click="createAnother"
-            class="bg-black text-white px-4 py-2 rounded"
-            >
-                Create Another Campaign
-            </button>
+            <x-button.primary type="button" wire:click="createAnother">
+                Create another campaign
+            </x-button.primary>
 
-            <a
-                href="/campaigns/{{ $savedCampaignId }}/"
-                class="border px-4 py-2 rounded text-center"
-            >
-                Edit Campaign
-            </a>
+            <x-button.secondary href="/campaigns/{{ $savedCampaignId }}/">
+                Edit campaign
+            </x-button.secondary>
 
-            <a
-                href="/campaigns"
-                class="border px-4 py-2 rounded text-center"
-            >
-                View All Campaigns
-            </a>
+            <x-button.secondary href="/campaigns">
+                View all campaigns
+            </x-button.secondary>
             @else
                 @if (!$campaign)
 
-                    <x-button.primary> Create Campaign </x-button.primary>
+                    <x-button.primary> Create campaign </x-button.primary>
 
                 @elseif($campaign->isEditable())
 
-                    <x-button.primary> Update Campaign </x-button.primary>
+                    <x-button.primary> Update campaign </x-button.primary>
 
                 @elseif($campaign->isFailed())
 
@@ -571,7 +551,7 @@ new class extends Component
                         wire:click="retryFailed"
                         wire:confirm="Are you sure to retry the failed sends?"
                     >
-                        {{ __('Retry Send') }}
+                        {{ __('Retry send') }}
                     </x-button.danger>
 
                 @endif
@@ -585,40 +565,40 @@ new class extends Component
     </form>
 
     @if ($showPreview)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Email preview" wire:keydown.escape="closePreview">
-            <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg bg-white shadow-xl">
-                <div class="flex items-start justify-between border-b px-5 py-4">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4" role="dialog" aria-modal="true" aria-label="Email preview" wire:keydown.escape="closePreview">
+            <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+                <div class="flex items-start justify-between border-b border-aqua-pale px-5 py-4">
                     <div>
-                        <h2 class="text-lg font-semibold text-gray-900">Email preview</h2>
-                        <p class="mt-1 text-sm text-gray-600"><span class="font-medium">Subject:</span> {{ $previewSubject }}</p>
+                        <h2 class="font-heading text-lg font-semibold text-navy">Email preview</h2>
+                        <p class="mt-1 text-sm text-blue-grey"><span class="font-medium text-navy">Subject:</span> {{ $previewSubject }}</p>
                     </div>
-                    <button type="button" wire:click="closePreview" class="rounded px-2 py-1 text-2xl leading-none text-gray-500 hover:bg-gray-100" aria-label="Close preview">&times;</button>
+                    <button type="button" wire:click="closePreview" class="rounded-md px-2 py-1 text-2xl leading-none text-blue-grey hover:bg-mist hover:text-navy" aria-label="Close preview">&times;</button>
                 </div>
                 <iframe title="Rendered email preview" sandbox="" srcdoc="{{ $previewHtml }}" class="min-h-[60vh] w-full flex-1 border-0 bg-white"></iframe>
-                <div class="flex justify-end border-t px-5 py-3">
-                    <button type="button" wire:click="closePreview" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">Back to editing</button>
+                <div class="flex justify-end border-t border-aqua-pale px-5 py-3">
+                    <x-button.primary type="button" wire:click="closePreview">Back to editing</x-button.primary>
                 </div>
             </div>
         </div>
     @endif
 
     @if ($showTestEmailDialog)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Send test email" wire:keydown.escape="closeTestEmailDialog">
-            <div class="w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-xl">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4" role="dialog" aria-modal="true" aria-label="Send test email" wire:keydown.escape="closeTestEmailDialog">
+            <div class="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
                 <form wire:submit="sendTestEmail">
-                    <div class="border-b px-5 py-4">
-                        <h2 class="text-lg font-semibold text-gray-900">Send a test email</h2>
-                        <p class="mt-1 text-sm text-gray-600">Enter one or more email addresses, separated by commas. Each person receives a separate message.</p>
+                    <div class="border-b border-aqua-pale px-5 py-4">
+                        <h2 class="font-heading text-lg font-semibold text-navy">Send a test email</h2>
+                        <p class="mt-1 text-sm text-blue-grey">Enter one or more email addresses, separated by commas. Each person receives a separate message.</p>
                     </div>
                     <div class="space-y-2 px-5 py-4">
                         <x-input.label for="testRecipients">Email addresses</x-input.label>
                         <x-input.textarea id="testRecipients" wire:model="testRecipients" rows="3" class="w-full" placeholder="you@example.com, teammate@example.com" />
                         <x-input.error :messages="$errors->get('testRecipients')" />
-                        <p class="text-xs text-gray-500">Test messages use “Test Recipient” for the &#123;&#123;name&#125;&#125; placeholder and have a [TEST] subject prefix. Unsubscribe links are inactive.</p>
+                        <p class="text-xs text-blue-grey">Test messages use “Test Recipient” for the &#123;&#123;name&#125;&#125; placeholder and have a [TEST] subject prefix. Unsubscribe links are inactive.</p>
                     </div>
-                    <div class="flex justify-end gap-3 border-t px-5 py-3">
-                        <button type="button" wire:click="closeTestEmailDialog" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
-                        <button type="submit" wire:loading.attr="disabled" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50">Send test</button>
+                    <div class="flex justify-end gap-3 border-t border-aqua-pale px-5 py-3">
+                        <x-button.secondary type="button" wire:click="closeTestEmailDialog">Cancel</x-button.secondary>
+                        <x-button.primary wire:loading.attr="disabled">Send test</x-button.primary>
                     </div>
                 </form>
             </div>

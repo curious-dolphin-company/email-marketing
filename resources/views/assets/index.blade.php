@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Asset Manager') }}</h2>
+        <h2 class="font-heading font-bold text-2xl text-navy leading-tight">{{ __('Asset Manager') }}</h2>
     </x-slot>
 
     <livewire:asset.manager />

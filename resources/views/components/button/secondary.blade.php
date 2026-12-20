@@ -1,7 +1,7 @@
-<?php
-    $cssClass = 'inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150';
-?>
-@if($attributes['href'])
+@php
+    $cssClass = 'inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 border border-navy/40 font-heading text-sm font-semibold text-navy hover:bg-aqua-pale hover:border-navy focus:outline-none focus:ring-2 focus:ring-aqua-dark focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition ease-in-out duration-150';
+@endphp
+@if($attributes['href'] ?? false)
 <a {{ $attributes->merge(['class' => $cssClass]) }}>
     {{ $slot }}
 </a>
@@ -10,4 +10,3 @@
     {{ $slot }}
 </button>
 @endif
-</button>

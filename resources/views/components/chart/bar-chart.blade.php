@@ -1,13 +1,13 @@
 @props([
     'points' => [],
-    'color' => 'bg-blue-600',
+    'color' => 'bg-aqua-dark',
     'empty' => null,
     'label' => null,
 ])
 
 <div {{ $attributes->merge(['class' => 'mt-4']) }}>
     @if (count($points) === 0)
-        <p class="text-sm text-gray-500">
+        <p class="text-sm text-blue-grey">
             {{ $empty ?? __('No data to show yet.') }}
         </p>
     @else
@@ -29,7 +29,7 @@
             @endforeach
         </div>
 
-        <div class="mt-2 flex justify-between text-xs text-gray-400">
+        <div class="mt-2 flex justify-between text-xs text-blue-grey">
             <span>{{ $points[0]['label'] }}</span>
             <span>{{ $points[intdiv(count($points), 2)]['label'] }}</span>
             <span>{{ $points[count($points) - 1]['label'] }}</span>
